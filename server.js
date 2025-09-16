@@ -3,7 +3,7 @@ import mongoose from "mongoose";
 import cors from "cors";
 import { userModel } from "./Schema/user.schema.js";
 import { postModel } from "./Schema/post.schema.js";
-import { hash } from "bcrypt";
+import { hash, compare } from "bcrypt";
 const app = express();
 app.use(express.json());
 app.use(cors());
@@ -50,7 +50,36 @@ app.post("/post", async (req, res) => {
   });
   res.status(200).json(createdUser);
 });
-// app.get ("", async (req, res) => {})
+app.get("/posts/:userId", async (req, res) => {
+  const params = req.params;
+  const { userId } = params;
+
+  const posts = await postModel
+    .find({
+      user: userId,
+    })
+    .populate("user");
+
+  res.status(200).json(posts);
+});
+
+app.post("/login", async (req, res) => {
+  const body = req.body;
+  const { email, password } = body;
+  const user = await userModel.findOne({ email });
+
+  if (user) {
+    const hashedPassword = user.password;
+    const isValid = await compare(password, hashedPassword);
+    if (isValid) {
+      res.json(user);
+    } else {
+      res.status(404).json({ message: "you're password wrong" });
+    }
+  } else {
+    res.status(404).json({ message: "you should register" });
+  }
+});
 app.listen(Port, () => {
   console.log("server is running on http://localhost/" + Port);
 });
