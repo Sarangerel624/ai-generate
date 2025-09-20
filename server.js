@@ -21,7 +21,6 @@ app.post("/user", async (req, res) => {
   const body = req.body;
 
   const username = body.username;
-
   const password = body.password;
   const email = body.email;
   const saltRound = 10;
